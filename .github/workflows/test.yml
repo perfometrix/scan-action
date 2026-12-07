@@ -1,8 +1,9 @@
-# Runs the action against example.com with the repository's own token (secret PERFOMETRIX_TOKEN).
+# Runs the action against example.com with the repository's own token (secret PERFOMETRIX_TOKEN). Manual
+# only: pull requests from forks get no secrets.
 name: test
 on:
   workflow_dispatch:
-  pull_request:
+
 permissions:
   contents: read
   pull-requests: write
