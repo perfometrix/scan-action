@@ -1,0 +1,20 @@
+# Runs the action against example.com with the repository's own token (secret PERFOMETRIX_TOKEN).
+name: test
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: pmx
+        uses: ./
+        with:
+          url: https://example.com
+          token: ${{ secrets.PERFOMETRIX_TOKEN }}
+          min-score: 0
+      - run: echo "score=${{ steps.pmx.outputs.score }} grade=${{ steps.pmx.outputs.grade }}"

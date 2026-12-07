@@ -1,0 +1,65 @@
+name: 'PerfoMetrix website scan'
+description: 'Scan a deployed site for performance, security and SEO with PerfoMetrix; comment on PRs and fail below a score.'
+author: 'PerfoMetrix'
+branding:
+  icon: 'activity'
+  color: 'blue'
+inputs:
+  url:
+    description: 'Address to scan (a deployed or preview URL; localhost and private addresses are refused).'
+    required: true
+  token:
+    description: 'PerfoMetrix API token (pmx_…), created on https://perfometrix.com/account. Store it as a secret.'
+    required: true
+  min-score:
+    description: 'Fail the step when the overall score is under this number (0–100). Empty: never fail on the score.'
+    required: false
+    default: ''
+  comment:
+    description: 'On pull requests, post (and keep updating) one comment with the result. Needs "pull-requests: write".'
+    required: false
+    default: 'true'
+  github-token:
+    description: 'Token used for the pull request comment.'
+    required: false
+    default: ${{ github.token }}
+  timeout:
+    description: 'Seconds to wait for the scan to finish.'
+    required: false
+    default: '300'
+  fail-on-error:
+    description: 'Fail the step when the scan cannot run (quota, unreachable site). "false" turns it into a warning.'
+    required: false
+    default: 'true'
+  api-base:
+    description: 'API address (for testing).'
+    required: false
+    default: 'https://perfometrix.com'
+outputs:
+  score:
+    description: 'Overall score, 0–100.'
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: 'Letter grade, A–F.'
+    value: ${{ steps.scan.outputs.grade }}
+  report-url:
+    description: 'Link to the full report.'
+    value: ${{ steps.scan.outputs.report-url }}
+  scan-id:
+    description: 'Scan id.'
+    value: ${{ steps.scan.outputs.scan-id }}
+runs:
+  using: 'composite'
+  steps:
+    - id: scan
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/scan.mjs"
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        INPUT_API_BASE: ${{ inputs.api-base }}
